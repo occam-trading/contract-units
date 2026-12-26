@@ -24,9 +24,12 @@ pub struct Contracts<E>(u64, PhantomData<E>);
 impl<E> Contracts<E> {
     /// No contracts.
     pub const ZERO: Self = Self(0, PhantomData);
-
+    
     /// The smallest stored quantity: one hundredth of a contract.
     pub const MIN_INCREMENT: Self = Self(1, PhantomData);
+    
+    /// The amount of units that represent a single exchange contract.
+    pub const UNITS_PER_CONTRACT: u64 = 100;
 
     /// Scale a whole-contract count into hundredths.
     ///

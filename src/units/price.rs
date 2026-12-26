@@ -1,5 +1,6 @@
 use std::marker::PhantomData;
 
+use crate::{Contracts, Dollars};
 use crate::exchange::Exchange;
 use crate::wire::{self, Fraction, WireError};
 
@@ -34,6 +35,8 @@ impl<E> Price<E> {
 
     /// One dollar: `1_000_000` microdollars. Kalshi writes this as `"1.0000"`.
     pub const ONE_DOLLAR: Self = Self(UNITS_PER_DOLLAR, PhantomData);
+
+    pub const UNITS_PER_DOLLAR: u64 = UNITS_PER_DOLLAR;
 
     /// One microdollar.
     ///
@@ -107,6 +110,19 @@ impl<E> Price<E> {
             Some(v) => Some(Self(v, PhantomData)),
             None => None,
         }
+    }
+
+    #[must_use]
+    pub const fn notional(self, qty: Contracts<E>) -> Option<Dollars<E>> {
+        let raw = self.0 as u128 * qty.hundredths() as u128;
+        if raw % Contracts::<E>::UNITS_PER_CONTRACT as u128 != 0 {
+            return None
+        }
+        let micros = raw / Contracts::<E>::UNITS_PER_CONTRACT as u128;
+        if micros > i64::MAX as u128 {
+            return None
+        }
+        Some(Dollars::from_num(micros as i64))
     }
 }
 
