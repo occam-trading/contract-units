@@ -112,6 +112,22 @@ impl<E> Price<E> {
         }
     }
 
+    /// Cash value of `qty` contracts at this price: price times quantity.
+    ///
+    /// Price is stored as microdollars and quantity as hundredths of a
+    /// contract, so the product is divided by
+    /// [`Contracts::UNITS_PER_CONTRACT`]. `$0.55` times `1.50` contracts is
+    /// `550_000 * 150 / 100 = 825_000` microdollars, or `$0.825`. The result
+    /// is a [`Dollars`] amount on the same venue. Sign is non-negative,
+    /// because both inputs are.
+    ///
+    /// `None` when the product is not a whole number of microdollars, or
+    /// when that amount exceeds [`i64::MAX`]. Nothing is rounded to make
+    /// the amount fit. A Kalshi price on the `$0.0001` tick is a multiple of
+    /// 100 microdollars, so every hundredth quantity yields an exact
+    /// microdollar notional. A price built with [`Self::from_num`] can be
+    /// finer than the tick; `1` microdollar times `0.01` contracts is
+    /// `0.01` microdollars and returns [`None`].
     #[must_use]
     pub const fn notional(self, qty: Contracts<E>) -> Option<Dollars<E>> {
         let raw = self.0 as u128 * qty.hundredths() as u128;
